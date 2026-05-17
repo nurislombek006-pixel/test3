@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тренажер: Экономика Pro</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="tele-secure.js" defer></script>
+    <style>
+        :root {
+            --bg-color: #0f172a; 
+            --card-bg: #1e293b; 
+            --accent-blue: #2563eb; 
+            --soft-green: #16a34a; 
+            --soft-red: #dc2626; 
+            --text-main: #f1f5f9; 
+            --text-muted: #94a3b8; 
+            --border-color: #334155; 
+            --border-radius: 14px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 15px;
+            -webkit-text-size-adjust: 100%; 
+        }
+
+        .creator-watermark { 
+            text-align: center; 
+            font-size: 0.8em; 
+            color: rgba(148, 163, 184, 0.2); 
+            letter-spacing: 2px; 
+            font-weight: 600; 
+            margin-bottom: 15px; 
+            pointer-events: none; 
+            text-transform: uppercase; 
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            max-width: 650px; 
+            margin: 0 auto 20px auto; 
+            padding: 25px; 
+            border-radius: var(--border-radius); 
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3), 0 10px 10px -5px rgba(0,0,0,0.3); 
+            border: 1px solid var(--border-color); 
+            animation: fadeIn 0.3s ease-out; 
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h1 { color: #ffffff; text-align: center; font-weight: 600; margin-bottom: 25px; font-size: 1.8em; }
+        h3 { color: #cbd5e1; margin-top: 30px; font-weight: 500; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;}
+        
+        .user-badge { text-align: center; background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 25px; font-size: 0.95em; color: #38bdf8; border: 1px solid #1e293b; }
+        
+        .setting-item { margin: 12px 0; display: flex; align-items: center; justify-content: space-between; background: #131d31; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-color); }
+        
+        input[type="number"], select { 
+            padding: 8px 12px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            background: #1e293b;
+            color: #ffffff; 
+            font-size: 0.95em; 
+            width: 85px; 
+        }
+
+        /* Стиль для нового поля поиска */
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #131d31;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1em;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        input:focus, select:focus { outline: none; border-color: var(--accent-blue); }
+
+        .options { list-style: none; padding: 0; margin: 20px 0; }
+        .options li { 
+            background: #131d31; 
+            border: 1px solid var(--border-color); 
+            padding: 14px 18px; 
+            margin-bottom: 10px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            transition: var(--transition); 
+            font-size: 1em;
+            line-height: 1.4;
+        }
+        .options li:hover:not(.disabled) { background: #1e293b; border-color: #64748b; }
+        .options li.selected { border-color: var(--accent-blue); background: #1e3a8a; }
+        .options li.correct { background: var(--soft-green) !important; color: #fff; border-color: #22c55e !important; }
+        .options li.wrong { background: var(--soft-red) !important; color: #fff; border-color: #ef4444 !important; }
+        .options li.disabled { pointer-events: none; }
+
+        .btn { 
+            padding: 14px 20px; 
+            border: none; 
+            border-radius: 10px; 
+            font-size: 1em; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: var(--transition); 
+            width: 100%; 
+            display: block; 
+            margin-bottom: 12px; 
+            box-sizing: border-box; 
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--accent-blue); color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #334155; color: #cbd5e1; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-danger { background: var(--soft-red); color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-accept { background: #15803d; color: #fff; margin-top: 15px; }
+        .btn-accept:hover { background: #166534; }
+
+        .progress-bar-container { width: 100%; height: 6px; background: #334155; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0%; background: #38bdf8; transition: width 0.3s ease; }
+        
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 25px; gap: 10px; }
+        .nav-buttons .btn { margin-bottom: 0; }
+        
+        .fav-star { cursor: pointer; font-size: 1.4em; color: #475569; transition: var(--transition); }
+        .fav-star.active { color: #f59e0b; }
+        .item-box { border-bottom: 1px solid var(--border-color); padding: 18px 0; position: relative; }
+        .hidden { display: none; }
+        .timer { font-size: 1.4em; font-weight: bold; color: #38bdf8; font-variant-numeric: tabular-nums; }
+        
+        .history-item { display: flex; justify-content: space-between; padding: 12px 16px; background: #131d31; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.95em; }
+        .sticky-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; width: 90%; max-width: 650px; display: flex; justify-content: center; }
+        .btn-floating { background: #475569; color: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); padding: 15px 40px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;}
+        .btn-floating:hover { background: #64748b; }
+    </style>
+</head>
+<body>
+
+<div class="creator-watermark">@nurislombekm</div>
+
+<div id="loading-screen" class="card"><div style="text-align: center; color: var(--text-muted);">Загрузка базы вопросов...</div></div>
+
+<div id="start-screen" class="card hidden">
+    <h1>📚 Тренажер: Экономика</h1>
+    <div id="user-badge" class="user-badge">Определение пользователя...</div>
+
+    <div class="setting-item"><span>Время (сек):</span><input type="number" id="cfg-time" value="1200"></div>
+    <div class="setting-item"><span>Количество вопросов:</span><input type="number" id="cfg-count" value="20"></div>
+    <div class="setting-item"><span>Диапазон вопросов:</span><div><input type="number" id="cfg-start" value="1" style="width:55px;"> - <input type="number" id="cfg-end" value="10" style="width:55px;"></div></div>
+    <div class="setting-item"><span>Порядок выборки:</span><select id="cfg-order" style="width:130px;"><option value="random">Случайный</option><option value="list">По порядку</option></select></div>
+    
+    <button class="btn btn-primary" onclick="initTest(true)">Начать тест (с таймером)</button>
+    <button class="btn btn-secondary" onclick="initTest(false)">Решать без таймера</button>
+    <button class="btn btn-primary" onclick="initStudy()" style="background:#0284c7;">Изучить всю базу</button>
+    <button class="btn btn-primary" onclick="showFavorites()" style="background:#d97706; color:#ffffff;">⭐ Избранное</button>
+
+    <h3>📜 История прохождений</h3>
+    <div id="history-container"></div>
+</div>
+
+<div id="test-screen" class="card hidden">
+    <div class="top-bar">
+        <div id="timer-display" class="timer">00:00</div>
+        <button class="btn btn-danger" onclick="confirmFinish()" style="width:auto; margin-bottom:0; padding:10px 15px;">Завершить</button>
+    </div>
+    <div id="progress-text" style="text-align:center; color:var(--text-muted); font-size:0.9em;"></div>
+    <div class="progress-bar-container"><div id="progress-bar" class="progress-bar-fill"></div></div>
+    
+    <div class="question-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+            <div id="q-text" style="font-weight:600; font-size:1.15em; margin-bottom:20px; line-height:1.4;"></div>
+            <span id="fav-btn-q" class="fav-star" onclick="toggleFavCurrent()">★</span>
+        </div>
+        <ul id="q-options" class="options"></ul>
+        <button id="accept-btn" class="btn btn-accept hidden" onclick="acceptAnswer()">Принять ответ</button>
+    </div>
+    <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevQuestion()" style="width:auto;">←</button>
+        <button id="next-btn" class="btn btn-primary hidden" onclick="nextQuestion()">Дальше →</button>
+        <button id="skip-btn" class="btn btn-secondary" onclick="nextQuestion()">Пропустить</button>
+    </div>
+</div>
+
+<div id="study-screen" class="card hidden">
+    <h1 id="study-title">База вопросов</h1>
+    
+    <!-- Интегрированная панель расширенного поиска -->
+    <div class="search-container">
+        <input type="text" id="search-box" class="search-input" placeholder="🔍 Поиск по словам, буквам или цифрам..." oninput="filterStudyList()">
+    </div>
+
+    <div id="study-container"></div>
+    <div style="height: 80px;"></div>
+    <div class="sticky-nav">
+        <button class="btn btn-floating" onclick="backToMenu()">НАЗАД В МЕНЮ</button>
+    </div>
+</div>
+
+<div id="result-screen" class="card hidden">
+    <h1>Результаты</h1>
+    <h2 id="final-score" style="text-align:center; font-size:3em; color:#38bdf8; margin: 15px 0;"></h2>
+    <div id="review-container"></div>
+    <button class="btn btn-primary" onclick="backToMenu()" style="margin-top:25px;">В главное меню</button>
+</div>
+
+<script>
+    let database = [];
+    let sessionQuestions = [];
+    let userAnswers = [];
+    let confirmed = [];
+    let currentIdx = 0;
+    let timeLeft = 0;
+    let timerInterval;
+    let tgUserFullString = "Аноним";
+    let currentStudyData = []; // Хранилище активного списка для поиска
+    
+    let favorites = JSON.parse(localStorage.getItem('fav_questions') || '[]');
+    let examHistory = JSON.parse(localStorage.getItem('exam_history') || '[]');
+
+    const fallbackDatabase = [
+        {question: "Что является основным предметом изучения микроэкономики?", options: ["Экономическое поведение отдельных потребителей и фирм", "Глобальные тенденции мировой торговли", "Общий уровень инфляции", "Государственный бюджет"], answer: 0},
+        {question: "В результате какого процесса удовлетворяются потребности общества?", options: ["Распределение доходов", "Производство благ", "Потребление ресурсов", "Обмен товарами"], answer: 1},
+        {question: "Что из перечисленного относится к физическому капиталу?", options: ["Акции и облигации", "Здания заводов и оборудование", "Наличные деньги", "Квалификация рабочих"], answer: 1}
+    ];
+
+    function identityCheck() {
+        try {
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+                const u = window.Telegram.WebApp.initDataUnsafe.user;
+                const name = u.first_name + (u.last_name ? " " + u.last_name : "");
+                const username = u.username ? ` (@${u.username})` : "";
+                tgUserFullString = `${name}${username} [ID: ${u.id}]`;
+            } else {
+                let localId = localStorage.getItem('app_user_id');
+                if (!localId) {
+                    localId = Math.floor(1000 + Math.random() * 9000);
+                    localStorage.setItem('app_user_id', localId);
+                }
+                tgUserFullString = `Студент #${localId}`;
+            }
+        } catch(e) {
+            tgUserFullString = "Пользователь браузера";
+        }
+        document.getElementById('user-badge').innerHTML = `👤 <b>Профиль:</b> ${tgUserFullString}`;
+    }
+
+    fetch('micro_tests.json')
+        .then(r => r.json())
+        .then(data => {
+            database = (Array.isArray(data) && data.length > 0) ? data : fallbackDatabase;
+            setupMenu();
+        })
+        .catch(() => {
+            database = fallbackDatabase;
+            setupMenu();
+        });
+
+    function setupMenu() {
+        identityCheck();
+        document.getElementById('loading-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+        document.getElementById('cfg-end').value = database.length;
+        renderHistory();
+    }
+
+    function detectDevice() {
+        const ua = navigator.userAgent;
+        if (/android/i.test(ua)) return "Android";
+        if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) return "iOS (iPhone)";
+        if (/Macintosh/i.test(ua)) return "macOS";
+        if (/Windows/i.test(ua)) return "Windows PC";
+        return "Браузер/ПК";
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('history-container');
+        if (examHistory.length === 0) {
+            container.innerHTML = "<p style='color:var(--text-muted); font-style:italic; text-align:center;'>История прохождений пуста</p>";
+            return;
+        }
+        container.innerHTML = "";
+        examHistory.slice().reverse().forEach(h => {
+            container.innerHTML += `<div class="history-item">
+                <span>📅 ${h.date}</span>
+                <strong style="color:#38bdf8;">🎯 ${h.score}</strong>
+            </div>`;
+        });
+    }
+
+    function formatQuestionText(text, index) {
+        return (index + 1) + ". " + text.replace(/^\d+[\s.]*/, '').trim();
+    }
+
+    function initTest(useTimer) {
+        const start = parseInt(document.getElementById('cfg-start').value) - 1;
+        const end = parseInt(document.getElementById('cfg-end').value);
+        let pool = database.slice(Math.max(0, start), Math.min(database.length, end));
+        
+        if (pool.length === 0) return alert("Выбран неверный диапазон вопросов!");
+        if (document.getElementById('cfg-order').value === 'random') pool.sort(() => Math.random() - 0.5);
+        
+        sessionQuestions = pool.slice(0, parseInt(document.getElementById('cfg-count').value));
+        userAnswers = new Array(sessionQuestions.length).fill(null);
+        confirmed = new Array(sessionQuestions.length).fill(false);
+        currentIdx = 0;
+
+        if (useTimer) { timeLeft = parseInt(document.getElementById('cfg-time').value); startTimer(); }
+        else { document.getElementById('timer-display').innerText = "Обучение"; }
+
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('test-screen').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = sessionQuestions[currentIdx];
+        document.getElementById('progress-text').innerText = `Вопрос ${currentIdx + 1} из ${sessionQuestions.length}`;
+        document.getElementById('progress-bar').style.width = ((currentIdx + 1) / sessionQuestions.length * 100) + "%";
+        document.getElementById('q-text').innerText = formatQuestionText(q.question, currentIdx);
+        
+        document.getElementById('fav-btn-q').className = favorites.some(f => f.question === q.question) ? 'fav-star active' : 'fav-star';
+
+        const list = document.getElementById('q-options');
+        list.innerHTML = "";
+        q.options.forEach((opt, i) => {
+            const li = document.createElement('li');
+            li.innerText = opt;
+            if (confirmed[currentIdx]) {
+                li.classList.add('disabled');
+                if (i === q.answer) li.classList.add('correct');
+                else if (i === userAnswers[currentIdx]) li.classList.add('wrong');
+            } else {
+                if (i === userAnswers[currentIdx]) li.classList.add('selected');
+                li.onclick = () => { userAnswers[currentIdx] = i; selectOption(i); };
+            }
+            list.appendChild(li);
+        });
+        updateButtons();
+    }
+
+    function selectOption(idx) {
+        document.querySelectorAll('#q-options li').forEach((li, i) => li.className = (i === idx ? 'selected' : ''));
+        document.getElementById('accept-btn').classList.remove('hidden');
+    }
+
+    function acceptAnswer() { confirmed[currentIdx] = true; renderQuestion(); }
+
+    function updateButtons() {
+        if (confirmed[currentIdx]) {
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('skip-btn').classList.add('hidden');
+            document.getElementById('accept-btn').classList.add('hidden');
+        } else {
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('skip-btn').classList.remove('hidden');
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIdx < sessionQuestions.length - 1) { currentIdx++; renderQuestion(); } 
+        else { finishTest(); }
+    }
+
+    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (timeLeft <= 0) { clearInterval(timerInterval); finishTest(); return; }
+            let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById('timer-display').innerText = (m < 10 ? '0' + m : m) + ":" + (s < 10 ? '0' + s : s);
+            timeLeft--;
+        }, 1000);
+    }
+
+    function initStudy() { showList(database, "База вопросов"); }
+    function showFavorites() { showList(favorites, "⭐ Избранное"); }
+
+    function showList(data, title) {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('study-screen').classList.remove('hidden');
+        document.getElementById('study-title').innerText = title;
+        document.getElementById('search-box').value = ""; // Очищаем строку поиска при входе
+        
+        currentStudyData = data; // Сохраняем текущий набор для фильтрации
+        renderStudyItems(data);
+    }
+
+    // Рендеринг элементов списка изучения
+    function renderStudyItems(data) {
+        const container = document.getElementById('study-container');
+        container.innerHTML = data.length === 0 ? "<p style='text-align:center; color:var(--text-muted); margin-top: 40px;'>Ничего не найдено</p>" : "";
+        
+        data.forEach((q, i) => {
+            const isFav = favorites.some(f => f.question === q.question);
+            const div = document.createElement('div');
+            div.className = 'item-box';
+            let opts = "";
+            q.options.forEach((o, idx) => {
+                opts += `<div style="margin-left:15px; margin-top:6px; ${idx === q.answer ? 'color:#22c55e; font-weight:bold;' : 'color:var(--text-muted);'}">${idx === q.answer ? '✓ ' : '- '}${o}</div>`;
+            });
+            const safeQ = btoa(unescape(encodeURIComponent(JSON.stringify(q))));
+            div.innerHTML = `<div><strong>${formatQuestionText(q.question, i)}</strong></div>${opts}
+            <span class="fav-star ${isFav ? 'active' : ''}" style="position:absolute; right:10px; top:20px;" onclick="toggleFavInList(this, '${safeQ}')">★</span>`;
+            container.appendChild(div);
+        });
+    }
+
+    // Функция расширенного динамического поиска
+    function filterStudyList() {
+        const query = document.getElementById('search-box').value.toLowerCase().trim();
+        if (!query) {
+            renderStudyItems(currentStudyData);
+            return;
+        }
+
+        // Фильтруем данные: совпадение в вопросе или в любом из вариантов ответов
+        const filtered = currentStudyData.filter(q => {
+            const matchInQuestion = q.question.toLowerCase().includes(query);
+            const matchInOptions = q.options.some(opt => opt.toLowerCase().includes(query));
+            return matchInQuestion || matchInOptions;
+        });
+
+        renderStudyItems(filtered);
+    }
+
+    function toggleFavCurrent() { toggleFavorite(sessionQuestions[currentIdx]); renderQuestion(); }
+    function toggleFavInList(el, encodedQ) { toggleFavorite(JSON.parse(decodeURIComponent(escape(atob(encodedQ))))); el.classList.toggle('active'); }
+    function toggleFavorite(q) {
+        const idx = favorites.findIndex(f => f.question === q.question);
+        if (idx > -1) favorites.splice(idx, 1); else favorites.push(q);
+        localStorage.setItem('fav_questions', JSON.stringify(favorites));
+    }
+
+    function confirmFinish() { if (confirm("Завершить тест досрочно?")) finishTest(); }
+
+    function finishTest() {
+        clearInterval(timerInterval);
+        document.getElementById('test-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        let res = 0;
+        const container = document.getElementById('review-container');
+        container.innerHTML = "";
+        
+        sessionQuestions.forEach((q, i) => {
+            if (userAnswers[i] === q.answer) res++;
+            container.innerHTML += `<div class="item-box"><div>${formatQuestionText(q.question, i)}</div>
+            <div style="color:#22c55e; font-weight:500;">✓ Верно: ${q.options[q.answer]}</div>
+            ${userAnswers[i] !== q.answer && userAnswers[i] !== null ? `<div style="color:#ef4444;">✗ Ваш ответ: ${q.options[userAnswers[i]]}</div>` : userAnswers[i] === null ? `<div style="color:var(--text-muted); font-style:italic;">Пропущено</div>` : ''}</div>`;
+        });
+        
+        const finalScoreStr = `${res} / ${sessionQuestions.length}`;
+        document.getElementById('final-score').innerText = finalScoreStr;
+
+        const curDate = new Date().toLocaleString();
+        examHistory.push({ date: curDate, score: finalScoreStr });
+        localStorage.setItem('exam_history', JSON.stringify(examHistory));
+
+        if (window.sendSecureReport) {
+            window.sendSecureReport(tgUserFullString, res, sessionQuestions.length, detectDevice());
+        }
+    }
+
+    function backToMenu() {
+        clearInterval(timerInterval);
+        document.getElementById('study-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('test-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+        renderHistory();
+    }
+</script>
+</body>
+</html>
